@@ -1,11 +1,14 @@
 package com.recruitment.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
-import java.time.LocalDateTime;
+import lombok.*;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import java.util.*;
 
 @Entity
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class Job {
 
     @Id
@@ -14,11 +17,12 @@ public class Job {
 
     private String title;
     private String description;
-    private LocalDateTime postedOn = LocalDateTime.now();
-    private int totalApplications;
-    private String companyName;
+    private String location;
+    private String department;
+    private Double salary;
+    private Date createdAt = new Date();
 
-    @ManyToOne
-    @JoinColumn(name = "posted_by_id")
-    private User postedBy;
+    @ManyToMany(mappedBy = "appliedJobs")
+    @JsonIgnoreProperties("appliedJobs")   // <– prevent looping back
+    private List<User> applicants = new ArrayList<>();
 }

@@ -1,4 +1,5 @@
 package com.recruitment.config;
+
 import com.recruitment.security.CustomUserDetailsService;
 import com.recruitment.security.JwtAuthenticationFilter;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,25 +13,35 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+
 @Configuration
-@EnableMethodSecurity
+@EnableMethodSecurity(prePostEnabled = true)
 public class SecurityConfig {
-    @Autowired
-    private CustomUserDetailsService userDetailsService;
+
     @Autowired
     private JwtAuthenticationFilter jwtAuthenticationFilter;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        System.out.println("SecurityConfig: Configuring security filter chain");
+        System.out.println("SecurityConfig: JWT Filter instance: " + jwtAuthenticationFilter);
+        
         http
+                .securityMatcher("/**") // ensure this chain applies to all endpoints
                 .csrf(csrf -> csrf.disable())
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/uploadResume","/signup", "/login").permitAll()
-                        .anyRequest().authenticated()
-                )
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .userDetailsService(userDetailsService)
-                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/signup", "/login").permitAll()
+                        .requestMatchers("/uploadResume").authenticated()
+                        .requestMatchers("/admin/**").hasAuthority("ROLE_ADMIN")
+                        .requestMatchers("/jobs/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_APPLICANT")
+                        .anyRequest().authenticated()
+                );
+
+        // ✅ Don't register userDetailsService() here manually — it breaks JWT role resolution
+        http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+        System.out.println("SecurityConfig: Added JWT filter before UsernamePasswordAuthenticationFilter");
+
         return http.build();
     }
 
@@ -43,5 +54,4 @@ public class SecurityConfig {
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
         return config.getAuthenticationManager();
     }
-
 }

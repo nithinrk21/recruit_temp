@@ -36,11 +36,11 @@ public class ResumeService {
     }
 
     public String uploadAndParseResume(String email, MultipartFile file) throws IOException {
-        // ✅ 1. Validate file type
+        //  1. Validate file type
         String filename = file.getOriginalFilename();
-        System.out.println("📄 Received file: " + file.getOriginalFilename() + ", size: " + file.getSize());
+        System.out.println(" Received file: " + file.getOriginalFilename() + ", size: " + file.getSize());
         if (filename == null || !(filename.endsWith(".pdf") || filename.endsWith(".docx"))) {
-            return "❌ Only PDF or DOCX files are allowed.";
+            return " Only PDF or DOCX files are allowed.";
         }
 
         // ✅ 2. Save file locally (for record keeping)
@@ -48,7 +48,7 @@ public class ResumeService {
         Files.createDirectories(filePath.getParent());
         Files.write(filePath, file.getBytes());
 
-        // ✅ 3. Send file *bytes* directly to API (do NOT reopen it from disk)
+        //  3. Send file *bytes* directly to API (do NOT reopen it from disk)
         RestTemplate restTemplate = new RestTemplate();
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
@@ -63,7 +63,7 @@ public class ResumeService {
                 String.class
         );
 
-        // ✅ 4. Parse JSON safely
+        //  4. Parse JSON safely
         JSONObject json = new JSONObject(response.getBody());
         JSONArray skillsArr = json.optJSONArray("skills");
         JSONArray eduArr = json.optJSONArray("education");
@@ -73,7 +73,7 @@ public class ResumeService {
         String education = eduArr != null ? eduArr.toString() : "";
         String experience = expArr != null ? expArr.toString() : "";
 
-        // ✅ 5. Update applicant profile
+        //  5. Update applicant profile
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found: " + email));
 
@@ -91,6 +91,6 @@ public class ResumeService {
 
         profileRepository.save(profile);
 
-        return "✅ Resume uploaded and parsed successfully!";
+        return " Resume uploaded and parsed successfully!";
     }
 }

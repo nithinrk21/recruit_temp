@@ -7,7 +7,8 @@ public class SignupRequest {
     private String name;
     private String email;
     private String password;
-    private String userType; // "Admin" or "Applicant"
+    private String userType;
     private String address;
     private String profileHeadline;
+    private String role;
 }

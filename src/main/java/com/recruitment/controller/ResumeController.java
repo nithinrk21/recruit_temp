@@ -22,21 +22,21 @@ public class ResumeController {
             Authentication auth,
             HttpServletRequest request) throws Exception {
 
-        // 🧠 Debugging output
+        //  Debugging output
         System.out.println("--------------------------------------------------");
-        System.out.println("📦 Incoming request to /uploadResume");
+        System.out.println(" Incoming request to /uploadResume");
         System.out.println("Content-Type: " + request.getContentType());
         request.getParameterMap().forEach((k, v) ->
-                System.out.println("🧩 Param received: " + k)
+                System.out.println(" Param received: " + k)
         );
         System.out.println("--------------------------------------------------");
 
         if (file == null || file.isEmpty()) {
-            return ResponseEntity.badRequest().body("❌ No file detected. Check your form-data key name (should be 'file').");
+            return ResponseEntity.badRequest().body(" No file detected. Check your form-data key name (should be 'file').");
         }
 
-        System.out.println("📄 Received file: " + file.getOriginalFilename());
-        System.out.println("🔍 Auth name: " + auth.getName());
+        System.out.println(" Received file: " + file.getOriginalFilename());
+        System.out.println(" Auth name: " + auth.getName());
 
         String email = auth.getName();
         String result = resumeService.uploadAndParseResume(email, file);
